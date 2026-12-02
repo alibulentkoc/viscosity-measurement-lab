@@ -83,6 +83,21 @@ above roughly 1000 s are flagged rather than animated silently: the first is too
 the method, the second beyond the working range of the Universal orifice, which is why
 the procedure heats the sample to 50 degrees before pouring it.
 
+The station also has a card on the instrument and its physics. It lists the normal
+dimensions of the Saybolt Universal viscometer (outlet tube 1.765 mm in diameter and
+12.25 mm long, cup 29.75 mm in diameter, overflow rim 125 mm above the bottom of the
+outlet tube, from Herschel, Technologic Papers of the Bureau of Standards No. 112) and
+works a simple model for the fluid shown: laminar flow in the outlet tube under a head
+that falls from 125 mm to about 39 mm while 60 mL leaves the cup,
+
+    Q = pi d^4 g h / (128 nu L)
+    t = [128 nu L A_cup / (pi d^4 g)] ln(h1 / h2)
+
+For 60 cSt the model gives about 256 s against 275 s from the standard conversion. The
+card compares the model speed with the speed for no viscosity, sqrt(2 g h), and says
+when the model stops being valid. The standard conversion remains the result. The
+animation fills the flask along the same falling-head curve.
+
 **Rotary.** `1 Pa.s = 1000 mPa.s`, and `1 mPa.s = 1 cP` exactly.
 
 The rotor is a cylinder on the shaft, turning about the vertical axis, and its diameter,

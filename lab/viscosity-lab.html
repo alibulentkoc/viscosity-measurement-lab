@@ -203,7 +203,7 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
 
 <header class="lab">
   <h1>Viscosity Measurement Laboratory</h1>
-  <div class="sub">Fluid Power Systems &amp; Internal Combustion Engines</div>
+  <div class="sub">Falling ball, Saybolt and rotary viscometers</div>
   <div class="toolbar noprint">
     <button class="btn" id="btn-save">Save Lab</button>
     <button class="btn" id="btn-load">Load Lab</button>
@@ -533,6 +533,43 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
     <div>
       <div class="card" id="sb-cardA"></div>
       <div class="card" id="sb-cardB"></div>
+      <div class="card" id="sb-physics">
+        <h3>The Instrument and Its Physics</h3>
+        <table id="sb-dims">
+          <thead><tr><th>Part of the Saybolt Universal viscometer</th><th>Normal dimension</th></tr></thead>
+          <tbody>
+            <tr><td>Outlet tube (the "orifice"), inside diameter d</td><td class="calc">1.765 mm (0.0695 in)</td></tr>
+            <tr><td>Outlet tube, length L</td><td class="calc">12.25 mm (0.482 in)</td></tr>
+            <tr><td>Oil cup, inside diameter D</td><td class="calc">29.75 mm (1.171 in)</td></tr>
+            <tr><td>Overflow rim above the bottom of the outlet tube, h<sub>1</sub></td><td class="calc">125 mm (4.92 in)</td></tr>
+            <tr><td>Volume collected</td><td class="calc">60 mL</td></tr>
+            <tr><td>Furol outlet tube, inside diameter (for very thick liquids)</td><td class="calc">3.15 mm (0.124 in)</td></tr>
+          </tbody>
+        </table>
+        <div class="hint" style="margin:8px 0 10px">The "orifice" is a short tube, about seven diameters long. That
+        length is what makes the drain time depend on viscosity. Dimensions from Herschel, Technologic Papers of the
+        Bureau of Standards No. 112; the current test method is ASTM D88.</div>
+        <div class="why"><b>Gravity drives the flow.</b> The oil above the outlet tube has a height h, called the head.
+        Its weight makes a pressure at the tube of &Delta;p = &rho; g h. For oil, 125 mm of head is only about 1 kPa
+        (0.15 psi).<br><br>
+        <b>Viscosity resists it.</b> For slow, smooth flow in a tube, the flow rate is
+        Q = &pi; d<sup>4</sup> &Delta;p / (128 &mu; L). Put in &Delta;p = &rho; g h and the density joins the viscosity:
+        Q = &pi; d<sup>4</sup> g h / (128 &nu; L), with &nu; = &mu; / &rho;. This is why the cup measures
+        <b>kinematic</b> viscosity. The mean speed of the oil in the tube is v = g h d<sup>2</sup> / (32 &nu; L).<br><br>
+        <b>The head falls.</b> As 60 mL leaves the cup, the level drops by 60 mL divided by the area of the cup,
+        about 86 mm. The head falls from 125 mm to about 39 mm, so the flow at the end is less than one third of
+        the flow at the start.<br><br>
+        <b>Drain time.</b> Adding up the flow while the head falls gives
+        t = [128 &nu; L A<sub>cup</sub> / (&pi; d<sup>4</sup> g)] ln(h<sub>1</sub> / h<sub>2</sub>).
+        The time is in proportion to &nu;, which is the first term of the conversion, &nu; = A t.<br><br>
+        <b>The second term.</b> With no viscosity, oil would leave at the speed v = &radic;(2 g h), about 1.6 m/s at the
+        start. Part of the head is always used to give the oil this kind of speed. For thick oils that part is very
+        small. For thin liquids it is large, the drain time no longer follows the viscosity, and the correction
+        &minus; B / t grows. Below 32 s the method is not used.</div>
+        <h3 style="margin-top:14px">Simple model for the fluid shown</h3>
+        <div class="out" id="sb-model"></div>
+        <div id="sb-model-flag"></div>
+      </div>
       <div class="card">
         <h3>Why this works</h3>
         <div class="why">A narrower or more viscous stream takes longer to deliver the same 60 mL.
@@ -540,10 +577,9 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
         about the fluid. Because gravity supplies the driving force and gravity scales with density,
         the raw result is kinematic viscosity, which is exactly viscosity divided by density.</div>
         <div class="flag info" style="margin-top:10px"><b>WHAT THE ANIMATION SHOWS</b>
-        The flask fills at a uniform rate over the efflux time. A real cup drains a little more
-        slowly as it empties, because the head above the orifice falls. The quantity being
-        reproduced here is the total time for 60 mL, which is what a Saybolt reading is, not
-        the shape of the flow curve.</div>
+        The flask fills fast at first and more slowly at the end, because the head above the
+        orifice falls as the cup drains. The total time for 60 mL is the Saybolt reading. The
+        shape of the filling curve comes from the simple model in the card below.</div>
         <div class="flag info" style="margin-top:10px"><b>PROCEDURE REMINDER</b>
         Fill to overflowing before starting, and start the stopwatch at the instant the stopper is
         pulled. An underfilled cup lowers the head and lengthens the time.</div>
@@ -1194,6 +1230,14 @@ function plain(x){
   var v=+x.toPrecision(3);
   return Math.abs(v)>=1000 ? Math.round(v).toLocaleString("en-US") : String(v);
 }
+/* Label for a power of ten on a logarithmic axis. Large values are written as 10 with a superscript. */
+function logTick(v){
+  if(v < 1) return String(+v.toPrecision(1));
+  if(v < 100000) return Math.round(v).toLocaleString("en-US");
+  var e = String(Math.round(Math.log(v)/Math.LN10)), sup = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079", out = "10";
+  for(var i=0;i<e.length;i++) out += sup.charAt(+e.charAt(i));
+  return out;
+}
 function hasNum(x){ return typeof x==="number" && isFinite(x); }
 function fmt(x, d){
   if(x===null || x===undefined || !isFinite(x)) return "--";
@@ -1327,6 +1371,27 @@ function independentMu(name, f, tempC){
 /* Above roughly 1000 s the Universal orifice is impractically slow and the
    Furol orifice is used instead; below 32 s the correlation does not hold. */
 var SUS_PRACTICAL_MAX = 1000;
+
+/* Normal dimensions of the Saybolt Universal viscometer, in metres, from
+   Herschel, "The Saybolt Universal Viscosimeter", Technologic Papers of the
+   Bureau of Standards No. 112: outlet tube diameter 0.1765 cm and length
+   1.225 cm, container diameter 2.975 cm, overflow rim 12.50 cm above the bottom
+   of the outlet tube. The Furol outlet tube is 0.315 cm in diameter. */
+var SAYBOLT = (function(){
+  var o = { d:1.765e-3, L:12.25e-3, D:29.75e-3, h1:0.125, V:60e-6, dFurol:3.15e-3, g:9.81 };
+  o.Acup = Math.PI*o.D*o.D/4;
+  o.drop = o.V/o.Acup;              // fall of the oil level for 60 mL
+  o.h2 = o.h1 - o.drop;             // head when 60 mL has left
+  o.hAvg = (o.h1 - o.h2)/Math.log(o.h1/o.h2);
+  /* Laminar flow in the outlet tube (Hagen-Poiseuille) under the head h, for a
+     kinematic viscosity nu in m2/s. Density cancels, which is why the reading
+     depends on kinematic viscosity. */
+  o.flow = function(nu, h){ return Math.PI*Math.pow(o.d,4)*o.g*h/(128*nu*o.L); };          // m3/s
+  o.speed = function(nu, h){ return o.g*h*o.d*o.d/(32*nu*o.L); };                             // m/s, mean in the tube
+  o.ideal = function(h){ return Math.sqrt(2*o.g*h); };                                        // m/s, no viscosity
+  o.time = function(nu){ return 128*nu*o.L*o.Acup/(Math.PI*Math.pow(o.d,4)*o.g)*Math.log(o.h1/o.h2); }; // s for 60 mL
+  return o;
+})();
 
 /* A rotary reading may be reused to predict a Saybolt time, but only if it is
    the same fluid, near the same temperature, and a density is on file. Matching
@@ -1986,6 +2051,11 @@ function drawSaybolt(frac, elapsed){
   var d = sayboltDerived(S.sb.which);
   var col = d.color || "#3a2415";
   var open = frac>0;
+  /* frac is the fraction of the drain time. The volume fraction follows the
+     falling head: flow is in proportion to the head, so the head decays
+     exponentially from 125 mm to about 39 mm while 60 mL leaves the cup. */
+  var tfrac = Math.min(Math.max(frac,0),1);
+  var vfrac = (1 - Math.pow(SAYBOLT.h2/SAYBOLT.h1, tfrac)) / (1 - SAYBOLT.h2/SAYBOLT.h1);
 
   // bath housing
   g.appendChild(el("rect",{x:96, y:60, width:238, height:186, rx:6, fill:"#dfe4e8",
@@ -2003,18 +2073,19 @@ function drawSaybolt(frac, elapsed){
 
   // oil cup
   var cupX=158, cupY=92, cupW=114, cupH=132;
-  var lvl = cupY + 10 + (cupH-10)*Math.min(frac,1);   // level falls as fluid drains
+  var lvl = cupY + 10 + (cupH-10)*0.72*vfrac;   // level falls as fluid drains; 60 mL is about 70 percent of the head
   g.appendChild(el("rect",{x:cupX, y:lvl, width:cupW, height:cupY+cupH-lvl, fill:col, opacity:.94}));
   g.appendChild(el("rect",{x:cupX, y:cupY, width:cupW, height:cupH, fill:"url(#glass)"}));
   g.appendChild(el("rect",{x:cupX, y:cupY, width:cupW, height:cupH, fill:"none",
       stroke:"#40484f","stroke-width":2.5}));
-  g.appendChild(el("text",{x:cupX+cupW/2, y:cupY-8,"text-anchor":"middle","font-size":11,
+  g.appendChild(el("text",{x:cupX+cupW/2, y:74,"text-anchor":"middle","font-size":10.5,
       fill:"#4a545e","font-family":FONT_MONO},"OIL CUP"));
   // overflow rim marker
   g.appendChild(el("line",{x1:cupX-8,y1:cupY+10,x2:cupX+cupW+8,y2:cupY+10,
       stroke:"#b35c00","stroke-width":1.6,"stroke-dasharray":"5 4"}));
-  g.appendChild(el("text",{x:cupX-8, y:cupY+13,"text-anchor":"end","font-size":9.5,
+  g.appendChild(el("text",{x:88, y:cupY+13.5,"text-anchor":"end","font-size":10,
       fill:"#b35c00","font-family":FONT_MONO},"fill line"));
+  g.appendChild(el("line",{x1:90,y1:cupY+10,x2:cupX-8,y2:cupY+10,stroke:"#b35c00","stroke-width":1,opacity:.7}));
 
   // thermometer
   g.appendChild(el("rect",{x:296, y:74, width:12, height:150, rx:6, fill:"#eef2f4",
@@ -2023,7 +2094,8 @@ function drawSaybolt(frac, elapsed){
   var tf = Math.max(0, Math.min(1, (tT-20)/60));
   g.appendChild(el("rect",{x:298.5, y:224-146*tf, width:7, height:146*tf, fill:"#a01b16", rx:3.5}));
   g.appendChild(el("circle",{cx:302, cy:228, r:9, fill:"#a01b16"}));
-  g.appendChild(el("text",{x:316, y:96,"font-size":11,fill:"#a01b16","font-family":FONT_MONO},
+  g.appendChild(el("line",{x1:308,y1:92,x2:340,y2:92,stroke:"#a01b16","stroke-width":1,opacity:.7}));
+  g.appendChild(el("text",{x:344, y:96,"font-size":11,fill:"#a01b16","font-family":FONT_MONO},
       fmt(tT,1)+" \u00B0C"));
 
   // capillary + stopper
@@ -2047,12 +2119,12 @@ function drawSaybolt(frac, elapsed){
   // stream
   if(open && frac<1){
     g.appendChild(el("line",{x1:cupX+cupW/2, y1:cupY+cupH+34, x2:cupX+cupW/2, y2:392,
-        stroke:col,"stroke-width":5,"stroke-linecap":"round", opacity:.9}));
+        stroke:col,"stroke-width":(2 + 3.5*Math.pow(SAYBOLT.h2/SAYBOLT.h1, tfrac)).toFixed(2),"stroke-linecap":"round", opacity:.9}));
   }
 
   // receiving flask
   var fx=150, fy=330, fw=130, fh=140;
-  var fillH = fh*Math.min(frac,1);
+  var fillH = fh*vfrac;
   g.appendChild(el("rect",{x:fx, y:fy+fh-fillH, width:fw, height:fillH, fill:col, opacity:.94}));
   g.appendChild(el("rect",{x:fx, y:fy, width:fw, height:fh, fill:"url(#glass)"}));
   g.appendChild(el("rect",{x:fx, y:fy, width:fw, height:fh, fill:"none", stroke:"#40484f","stroke-width":2.5}));
@@ -2084,7 +2156,7 @@ function drawSaybolt(frac, elapsed){
       fill: frac>=1 ? "#1b5e20" : (open? "#b35c00":"#4a545e"),"font-family":FONT_MONO}, phase));
   g.appendChild(el("text",{x:fx+fw/2, y:fy+fh/2+4,"text-anchor":"middle","font-size":13,
       "font-weight":"700", fill:"#ffffff","font-family":FONT_MONO,
-      opacity: frac>0.12?1:0}, fmt(60*Math.min(frac,1),1)+" mL"));
+      opacity: vfrac>0.12?1:0}, fmt(60*vfrac,1)+" mL"));
 }
 function sbTick(ts){
   if(!sbAnim.running){ sbAnim.last = ts; return; }
@@ -2098,18 +2170,54 @@ function sbTick(ts){
 }
 /* Recompute the Saybolt readouts without disturbing a run in progress. Called
    by the other two stations, because both feed the predicted efflux time. */
+/* The simple model of the cup for the fluid that is shown: laminar flow in the
+   outlet tube under a falling head. It explains the reading; the standard
+   conversion stays the authority for the number. */
+function renderSayboltModel(){
+  var host = $("sb-model"), flag = $("sb-model-flag"); if(!host) return;
+  host.innerHTML = ""; flag.innerHTML = "";
+  var d = sayboltDerived(S.sb.which);
+  var cSt = d.measured && isFinite(d.cSt) ? d.cSt : d.predCSt;
+  if(!(isFinite(cSt) && cSt>0)){ outRow(host,"Kinematic viscosity","not available for this fluid","na"); return; }
+  var nu = cSt*1e-6, K = SAYBOLT;
+  var v1 = K.speed(nu,K.h1), v2 = K.speed(nu,K.h2), q1 = K.flow(nu,K.h1)*1e6, q2 = K.flow(nu,K.h2)*1e6;
+  var Re = v1*K.d/nu, tM = K.time(nu), tC = PHYS.cstToSaybolt(cSt), ratio = v1/K.ideal(K.h1);
+  outRow(host,"Fluid and viscosity used", d.name+", "+fmt(cSt,1)+" cSt"+(d.measured? " (from your time)" : " ("+d.predSrc+")"), d.measured?"":"ref");
+  outRow(host,"Head at start and at end", fmt(K.h1*1000,0)+" mm and "+fmt(K.h2*1000,0)+" mm");
+  outRow(host,"Pressure from the head at start, \u03C1 g h", isFinite(d.rho)? fmt(d.rho*K.g*K.h1/1000,2)+" kPa" : "--");
+  outRow(host,"Flow rate at start and at end", plain(q1)+" and "+plain(q2)+" mL/s");
+  outRow(host,"Oil speed in the outlet tube, start and end", plain(v1)+" and "+plain(v2)+" m/s");
+  outRow(host,"Speed with no viscosity, \u221A(2 g h), at start", plain(K.ideal(K.h1))+" m/s");
+  outRow(host,"Reynolds number in the outlet tube at start", plain(Re));
+  host.appendChild(document.createElement("hr"));
+  outRow(host,"Drain time from this simple model", plain(tM)+" s");
+  outRow(host,"Drain time from the standard conversion", isFinite(tC)? plain(tC)+" s" : "outside the range of the method", isFinite(tC)?"":"na");
+  var n = el("div",{class:"flag "+(ratio>0.3?"warn":"info"),style:"margin-top:10px"});
+  if(ratio>0.3){
+    n.appendChild(el("b",null,"THE SIMPLE MODEL DOES NOT HOLD FOR THIS FLUID"));
+    n.appendChild(document.createTextNode("The model speed is "+plain(ratio*100)+" percent of the speed with no viscosity. "+
+      "The liquid is so thin that the head is used to speed the liquid up, not to overcome viscosity. "+
+      "The drain time no longer tells the viscosity well. This is the reason for the lower limit of 32 s."));
+  } else {
+    n.appendChild(el("b",null,"HOW TO READ THIS"));
+    n.appendChild(document.createTextNode("The model speed is "+plain(ratio*100)+" percent of the speed with no viscosity, so viscosity controls the flow. "+
+      "The simple model leaves out the entrance and exit of the outlet tube, so its time is a little shorter than the standard conversion, "+
+      "which comes from calibration. Use the standard conversion for a result."));
+  }
+  flag.appendChild(n);
+}
 function refreshSBOut(){
   if(!$("sb-outA") || !$("sb-outB")) return;
-  renderSayboltOut("A"); renderSayboltOut("B"); updateSbSpeedLabel();
+  renderSayboltOut("A"); renderSayboltOut("B"); updateSbSpeedLabel(); renderSayboltModel();
 }
 function refreshSB(){
-  renderSayboltOut("A"); renderSayboltOut("B"); updateSbSpeedLabel();
+  renderSayboltOut("A"); renderSayboltOut("B"); updateSbSpeedLabel(); renderSayboltModel();
   drawSayboltTempChart();
   drawSaybolt(sbAnim.running? sbAnim.t/sbDuration() : (sbAnim.t>0? sbAnim.t/sbDuration():0), sbAnim.t);
   markDirty();
 }
-buildSayboltCard("A","Fluid 1 \u2014 Saybolt");
-buildSayboltCard("B","Fluid 2 \u2014 Saybolt");
+buildSayboltCard("A","Fluid 1: Saybolt");
+buildSayboltCard("B","Fluid 2: Saybolt");
 $("sb-run").addEventListener("click", function(){
   if(sbAnim.t >= sbDuration()) sbAnim.t = 0;
   sbAnim.running = true; sbAnim.last = performance.now();
@@ -2277,8 +2385,12 @@ function drawRotary(){
   // immersion mark on the shaft, at the fluid surface
   g.appendChild(el("line",{x1:cx-shaftW/2-5, y1:yTop-9, x2:cx+shaftW/2+5, y2:yTop-9,
       stroke:"#b35c00","stroke-width":2}));
-  g.appendChild(el("text",{x:cx-shaftW/2-8, y:yTop-12,"text-anchor":"end","font-size":9,
-      fill:"#b35c00","font-family":FONT_MONO},"immersion mark"));
+  g.appendChild(el("line",{x1:bx-6, y1:yTop-9, x2:cx-shaftW/2-5, y2:yTop-9,
+      stroke:"#b35c00","stroke-width":1,"stroke-dasharray":"2 2", opacity:.8}));
+  g.appendChild(el("text",{x:bx-9, y:yTop-6,"text-anchor":"end","font-size":9,
+      fill:"#b35c00","font-family":FONT_MONO},"immersion"));
+  g.appendChild(el("text",{x:bx-9, y:yTop+4,"text-anchor":"end","font-size":9,
+      fill:"#b35c00","font-family":FONT_MONO},"mark"));
 
   /* ---- the rotor: a cylinder turning about the vertical axis ----
      Rotation is shown by marks on the curved surface, whose screen x follows
@@ -2387,12 +2499,16 @@ function drawRotary(){
       fill: (pct<10||pct>100)? "#e58b7b" : "#5ddba0","font-family":FONT_MONO},
       fmt(pct,0)+" % FS"));
   }
-  g.appendChild(el("text",{x:dx+12, y:dy+162,"font-size":9.5,
-      fill: !have ? "#c88" : (measured? "#5ddba0" : "#f0a860"),"font-family":FONT_MONO},
-      !have ? "SELECT A FLUID OR ENTER A READING"
-            : (measured ? "READING FROM YOUR TABLE"
-                        : (V0.atBath ? "FROM THE FITTED CURVE, NOT MEASURED"
-                                     : ("REFERENCE AT "+(hasNum(V0.refT)? fmt(V0.refT,0)+" \u00B0C":"ANOTHER TEMPERATURE")+", NOT THE BATH")))));
+  /* status line: two short lines, so that it stays inside the display */
+  var stat = !have ? ["SELECT A FLUID ", "OR ENTER A READING"]
+            : (measured ? ["READING FROM YOUR TABLE", ""]
+                        : (V0.atBath ? ["FROM THE FITTED CURVE, ", "NOT MEASURED"]
+                                     : ["REFERENCE AT "+(hasNum(V0.refT)? fmt(V0.refT,0)+" \u00B0C":"ANOTHER TEMPERATURE")+", ", "NOT THE BATH"]));
+  var statT = el("text",{x:dx+12, y:dy+158,"font-size":9.5,
+      fill: !have ? "#e0a0a0" : (measured? "#5ddba0" : "#f0a860"),"font-family":FONT_MONO});
+  statT.appendChild(el("tspan",{x:dx+12}, stat[0]));
+  if(stat[1]) statT.appendChild(el("tspan",{x:dx+12, dy:11.5}, stat[1]));
+  g.appendChild(statT);
   g.appendChild(el("text",{x:dx+dw/2, y:dy+dh+22,"text-anchor":"middle","font-size":11,
       fill:"#4a545e","font-family":FONT_MONO}, S.rv.fluid ? S.rv.fluid : "fluid not named"));
 
@@ -3012,8 +3128,9 @@ function plotXY(svg, cfg){
     if(!isFinite(y0)||!isFinite(y1)) return;
     svg.appendChild(el("rect",{x:m.l, y:Math.min(y0,y1), width:pw, height:Math.abs(y0-y1),
       fill:b.color||"#e9f2ec", opacity:b.opacity||0.55}));
-    if(b.label) svg.appendChild(el("text",{x:m.l+7, y:Math.min(y0,y1)+14,"font-size":10.5,
-      fill:b.text||"#15571c","font-family":FONT_MONO}, b.label));
+    if(b.label) svg.appendChild(el("text",{x:m.l+pw-8, y:Math.min(y0,y1)+15,"text-anchor":"end","font-size":10.5,
+      fill:b.text||"#15571c","font-family":FONT_MONO,
+      "paint-order":"stroke", stroke:b.color||"#e9f2ec","stroke-width":4,"stroke-linejoin":"round"}, b.label));
   });
 
   // y grid and ticks
@@ -3026,7 +3143,7 @@ function plotXY(svg, cfg){
     svg.appendChild(el("line",{x1:m.l,y1:Y(v),x2:W-m.r,y2:Y(v),stroke:"#e6e3dc","stroke-width":1}));
     svg.appendChild(el("text",{x:m.l-9,y:Y(v)+4,"text-anchor":"end","font-size":10.5,
       fill:"#4a545e","font-family":FONT_MONO},
-      logY ? (v>=1? String(v) : String(+v.toPrecision(1))) : fmt(v, Math.abs(v)<1?3:(Math.abs(v)<10?2:0))));
+      logY ? logTick(v) : fmt(v, Math.abs(v)<1?3:(Math.abs(v)<10?2:0))));
   });
   var xt=cfg.xTicks || niceTicks(xlo,xhi,7);
   xt.forEach(function(v){
@@ -3066,7 +3183,8 @@ function plotXY(svg, cfg){
     svg.appendChild(el("text",{x:X(l.x)+(l.dx||8), y:Y(l.y)+(l.dy||4),
       "text-anchor":l.anchor||"start","font-size":l.size||10,
       fill:l.color||"#4a545e","font-family":l.mono===false?FONT_SANS:FONT_MONO,
-      "font-weight":l.bold?"700":"400"}, l.text));
+      "font-weight":l.bold?"700":"400",
+      "paint-order":"stroke", stroke:"#ffffff","stroke-width":3,"stroke-linejoin":"round"}, l.text));
   });
   /* Categorical names along the x axis, rotated so a dozen of them fit, with a
      drop line from each point. Used where x is a rank rather than a quantity. */
@@ -3393,7 +3511,7 @@ function drawLibrary(){
             bold:!!(r.f.lab && S.fl.markLab)};
   });
   var labels=rows.map(function(r,i){
-    return {x:i+1, y:r[metric.key], text:fmt(r[metric.key], r[metric.key]<10?2:0),
+    return {x:i+1, y:r[metric.key], text:(r[metric.key]>=10000 ? plain(r[metric.key]) : fmt(r[metric.key], r[metric.key]<10?2:0)),
             dx:0, dy:-11, anchor:"middle", size:9, color:"#7c8791"};
   });
   var series=[{name:null, color:"#1565c0", points:pts, mode:"points", r:5.5}];
@@ -3510,7 +3628,7 @@ function renderResults(){
        ["Highest temperature", fmt(rows[rows.length-1].T,1)+" \u00B0C"],
        ["\u03BC there", fmt(rows[rows.length-1].Pas,5)+" Pa\u00B7s"]]
     : [["Readings entered","none","na"]];
-  host.appendChild(card("Rotary  "+(S.rv.fluid?("\u2014 "+S.rv.fluid):""), rvLines));
+  host.appendChild(card("Rotary"+(S.rv.fluid?(": "+S.rv.fluid):""), rvLines));
 
   // comparison table
   var tb = $("rs-cmp").querySelector("tbody"); tb.innerHTML="";
@@ -3600,7 +3718,7 @@ function applyStateToInputs(){
   $("fb-speed").value = S.fb.speed; $("fb-speed-v").textContent = S.fb.speed+"x";
   $("fb-guided").checked = !!S.fb.guided; $("fb-guide").style.display = S.fb.guided?"":"none";
   buildSlotCard("A","Fluid 1"); buildSlotCard("B","Fluid 2");
-  buildSayboltCard("A","Fluid 1 \u2014 Saybolt"); buildSayboltCard("B","Fluid 2 \u2014 Saybolt");
+  buildSayboltCard("A","Fluid 1: Saybolt"); buildSayboltCard("B","Fluid 2: Saybolt");
   $("sb-which").value = S.sb.which; $("sb-speed").value = S.sb.speed;
   $("sb-speed-v").textContent = S.sb.speed+"x";
   buildRotaryTable();

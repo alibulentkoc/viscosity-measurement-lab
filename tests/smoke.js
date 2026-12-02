@@ -554,6 +554,15 @@ ok("the footer no longer names another laboratory", !/Bottle Jack/i.test(html));
 ok("a fluid with no stated reference temperature does not print a blank temperature", (function(){
    click("t-fl"); return !/--\s*\u00B0C/.test(d.getElementById("fl-table").textContent); })());
 
+console.log("\n--- Smoke 9d  Saybolt instrument and simple model ---");
+click("t-sb");
+ok("the outlet tube diameter is stated", /1\.765 mm/.test(txt("sb-dims")));
+ok("the simple model reports a drain time and the standard time", /Drain time from this simple model/.test(txt("sb-model")) && /standard conversion/.test(txt("sb-model")));
+ok("the simple model gives about 256 s for 60 cSt", Math.abs(w.SAYBOLT.time(60e-6) - 256.5) < 1.5, w.SAYBOLT.time(60e-6).toFixed(1) + " s");
+ok("the head falls from 125 mm to about 39 mm", Math.abs(w.SAYBOLT.h2*1000 - 38.7) < 0.3, (w.SAYBOLT.h2*1000).toFixed(1) + " mm");
+ok("the subtitle no longer names one field of use", !/Internal Combustion Engines/.test(html));
+ok("no em dash is written by the scripts either", !/\\u2014/.test(html));
+
 console.log("\n--- Smoke 10  no runtime errors across the whole run ---");
 ok("no uncaught errors were raised at any point", errors.length === 0, errors.join(" | "));
 
