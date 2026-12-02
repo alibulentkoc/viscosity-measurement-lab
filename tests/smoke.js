@@ -524,6 +524,36 @@ ok("Re scaling is stated as the cube of diameter", /cube of its diameter/.test(t
 ok("the prediction no longer agrees with itself", /percent slower/.test(txt("fb-pred-flag")), txt("fb-pred-flag").slice(0,120));
 ok("no em dash entity anywhere in the simulator markup", !/&mdash;|\u2014/.test(html));
 
+console.log("\n--- Smoke 9c  example readings for a reader with no bench ---");
+click("t-rv");
+w.confirm = function(){ return true; };
+pick("rv-fluid-sel","iso46");
+function rvReadings(){ return Array.prototype.map.call(d.querySelectorAll("#rv-table tbody tr"), function(tr){ return tr.querySelectorAll("input")[1].value; }).join("|"); }
+var rvBefore = rvReadings();
+click("rv-example");
+ok("a fluid with one published point gets an explanation, not invented readings",
+   /one point does not give a curve/.test(txt("rv-example-flag")) && rvReadings() === rvBefore, txt("rv-example-flag").slice(0,90));
+pick("rv-fluid-sel","15w40");
+click("rv-example");
+var exRows = d.querySelectorAll("#rv-table tbody tr");
+var ex40 = null;
+Array.prototype.forEach.call(exRows, function(tr){ var i = tr.querySelectorAll("input"); if(Number(i[0].value) === 40) ex40 = Number(i[1].value); });
+ok("example readings fill the table from the published curve",
+   Math.abs(ex40 - 105 * 0.868) < 0.6, "40 C reading " + ex40 + " mPa.s, expected about " + (105 * 0.868).toFixed(1));
+ok("example readings fall as the temperature rises",
+   Number(exRows[0].querySelectorAll("input")[1].value) > Number(exRows[exRows.length-1].querySelectorAll("input")[1].value));
+ok("example readings are labelled as not measured", /EXAMPLE READINGS, NOT MEASUREMENTS/.test(txt("rv-example-flag")));
+click("t-rs");
+ok("the results page repeats the example label", /example values, not measurements/.test(d.getElementById("p-rs").textContent));
+click("t-rv");
+click("rv-clear");
+ok("clearing removes the readings and the label",
+   !/EXAMPLE READINGS/.test(txt("rv-example-flag")) &&
+   Array.prototype.every.call(d.querySelectorAll("#rv-table tbody tr"), function(tr){ return tr.querySelectorAll("input")[1].value === ""; }));
+ok("the footer no longer names another laboratory", !/Bottle Jack/i.test(html));
+ok("a fluid with no stated reference temperature does not print a blank temperature", (function(){
+   click("t-fl"); return !/--\s*\u00B0C/.test(d.getElementById("fl-table").textContent); })());
+
 console.log("\n--- Smoke 10  no runtime errors across the whole run ---");
 ok("no uncaught errors were raised at any point", errors.length === 0, errors.join(" | "));
 

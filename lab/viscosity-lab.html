@@ -175,9 +175,18 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:1050px){
-  .split,.split3{grid-template-columns:1fr}
+  .split,.split3{grid-template-columns:minmax(0,1fr)}
+  .split > *, .split3 > *{min-width:0}
   main{padding:16px 14px 50px}
   header.lab,nav.tabs{padding-left:14px;padding-right:14px}
+}
+@media (max-width:700px){
+  /* Phones: wide tables and charts scroll sideways inside their own box, so the page itself never does. */
+  .card,.chartwrap{overflow-x:auto}
+  .chartwrap svg{min-width:600px}
+  .fields input,.fields select{width:84px}
+  .toolbar{row-gap:6px}
+  header.lab h1{font-size:22px}
 }
 @media print{
   body{background:#fff}
@@ -203,6 +212,7 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
     <button class="btn" id="btn-csv">Export CSV</button>
     <button class="btn" id="btn-json">Export JSON</button>
     <button class="btn" id="btn-print">Print / PDF</button>
+    <a class="btn" href="../index.html" style="text-decoration:none">Handouts and guides</a>
     <span class="saveflag" id="saveflag"></span>
   </div>
 </header>
@@ -228,6 +238,24 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
   <p class="lede">Three instruments, one property. Each station measures the same physical quantity by
   a different route, and the three routes do not always agree. Explaining the disagreement is the
   point of the laboratory.</p>
+
+  <div class="card" id="home-start" style="border-left:4px solid var(--accent)">
+    <h3>No equipment? Start here</h3>
+    <p style="margin:0 0 8px;max-width:90ch">Every station works without a bench. Reference values (amber) stand in for
+    measurements until you type your own. Three short activities:</p>
+    <ol style="margin:0 0 10px 18px;padding:0;max-width:90ch">
+      <li><b>Compare fluids.</b> Open the Fluid Library and find water, a hydraulic oil and honey on one scale.</li>
+      <li><b>See the effect of temperature.</b> Open Rotary, select 15W-40 Motor Oil, and choose
+          <i>Fill with example readings</i>. Then open Temperature Effect.</li>
+      <li><b>Test a method at its limit.</b> Open Falling Ball, change the sphere diameter and watch the
+          Reynolds number and the validity label.</li>
+    </ol>
+    <div class="big noprint" style="margin-top:0">
+      <button class="btn" data-goto="fl">1. Fluid Library</button>
+      <button class="btn" data-goto="rv">2. Rotary</button>
+      <button class="btn" data-goto="fb">3. Falling Ball</button>
+    </div>
+  </div>
 
   <div class="homegrid">
     <div class="card">
@@ -670,6 +698,11 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
           <thead><tr><th>Trial</th><th>Temp &deg;C</th><th>mPa&middot;s</th><th>Pa&middot;s</th><th>cP</th><th>cSt</th></tr></thead>
           <tbody></tbody>
         </table>
+        <div class="noprint" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="rv-example" type="button">Fill with example readings</button>
+          <button class="btn" id="rv-clear" type="button">Clear readings</button>
+        </div>
+        <div id="rv-example-flag"></div>
         <div class="hint" style="margin-top:8px">cSt requires a density. Enter the sample density above
         to populate the last column. Density itself falls slightly as temperature rises; using one
         room-temperature value across the whole sweep introduces a small error you should mention in
@@ -780,8 +813,9 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
      ================================================================== -->
 <section role="tabpanel" id="p-tp" aria-labelledby="t-tp">
   <h2 class="sec">Effect of Temperature on Viscosity</h2>
-  <p class="lede">Plotted from the rotary viscometer table. The curve is generated from your entered
-  data only; no reference curve is drawn underneath it.</p>
+  <p class="lede">Plotted from the rotary viscometer table. The curve is generated from the readings
+  in that table only; no reference curve is drawn underneath it. With no bench data, open Rotary,
+  select 15W-40 Motor Oil and choose <i>Fill with example readings</i>.</p>
 
   <div class="toolbar noprint">
     <label class="chip">Y axis
@@ -852,8 +886,7 @@ footer.lab code{font-family:var(--mono);font-size:11.5px}
   Program, Clemson University.</div>
   <div style="margin-top:5px">DOI <a href="https://doi.org/10.5281/zenodo.22218165"><code>10.5281/zenodo.22218165</code></a>
   &middot; ORCID <code>0000-0003-3633-1699</code></div>
-  <div style="margin-top:3px">Runs entirely in the browser with no network access
-  &middot; Companion activity to the Hydraulic Bottle Jack laboratory.</div>
+  <div style="margin-top:3px">Runs entirely in the browser with no network access.</div>
 </footer>
 </div>
 
@@ -1109,7 +1142,7 @@ function defaultState(){
     fb:{ sphereMassG:8.3, sphereDmm:12.70, L:0.89, tubeIDmm:"",
          A:blankSlot("15w40"), B:blankSlot("dexron"), speed:10, guidedStep:0, guided:false },
     sb:{ which:"A", speed:20 },
-    rv:{ fluid:"", fluidId:"", fs:"", rho:"", bathT:20,
+    rv:{ fluid:"", fluidId:"", fs:"", rho:"", bathT:20, example:false,
          cT1:"", cN1:"", cT2:"", cN2:"",
          rotorD:20.0, rotorH:60.0, beakerID:80.0, fillDepth:110.0, rpm:60,
          rows:[20,25,30,35,40,45,50,55,60].map(function(t){ return {T:t, mPas:""}; }) },
@@ -1154,6 +1187,14 @@ var FONT_SANS = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 var SVGTAGS = {svg:1,g:1,rect:1,circle:1,ellipse:1,line:1,path:1,text:1,polygon:1,polyline:1,
                defs:1,linearGradient:1,radialGradient:1,stop:1,clipPath:1,tspan:1};
 function num(v){ var x = parseFloat(v); return isFinite(x) ? x : NaN; }
+/* isFinite(null) is true in JavaScript, so a missing reference temperature needs its own test. */
+/* A number for a sentence: three significant figures, thousands separators, no exponent. */
+function plain(x){
+  if(!isFinite(x)) return "--";
+  var v=+x.toPrecision(3);
+  return Math.abs(v)>=1000 ? Math.round(v).toLocaleString("en-US") : String(v);
+}
+function hasNum(x){ return typeof x==="number" && isFinite(x); }
 function fmt(x, d){
   if(x===null || x===undefined || !isFinite(x)) return "--";
   d = (d===undefined) ? 3 : d;
@@ -1279,7 +1320,7 @@ function independentMu(name, f, tempC){
     }
   }
   if(f && isFinite(f.mu) && f.mu>0 && !f.nonNewtonian)
-    return {mu:f.mu, src:"published value"+(isFinite(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":"")};
+    return {mu:f.mu, src:"published value"+(hasNum(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":"")};
   return null;
 }
 
@@ -2106,7 +2147,7 @@ function buildRotaryTable(){
     var tdV = document.createElement("td");
     var iV = document.createElement("input"); iV.type="number"; iV.step="0.1";
     iV.value = r.mPas; iV.placeholder="blank";
-    iV.addEventListener("input", function(){ r.mPas = iV.value; refreshRV(); });
+    iV.addEventListener("input", function(){ r.mPas = iV.value; S.rv.example = false; refreshRV(); });
     tdV.appendChild(iV); tr.appendChild(tdV);
     var cPas = el("td",{class:"na"},"--"), cCP = el("td",{class:"na"},"--"), cCSt = el("td",{class:"na"},"--");
     tr.appendChild(cPas); tr.appendChild(cCP); tr.appendChild(cCSt);
@@ -2178,8 +2219,8 @@ function rvViscosityAt(T){
     }
   }
   if(f.mu>0) return {mu:f.mu, mPas:f.mu*1000,
-                     src:"published value"+(isFinite(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":""),
-                     measured:false, atBath:isFinite(f.refT)? Math.abs(f.refT-T)<=0.6 : false,
+                     src:"published value"+(hasNum(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":""),
+                     measured:false, atBath:hasNum(f.refT)? Math.abs(f.refT-T)<=0.6 : false,
                      refT:f.refT};
   return null;
 }
@@ -2351,7 +2392,7 @@ function drawRotary(){
       !have ? "SELECT A FLUID OR ENTER A READING"
             : (measured ? "READING FROM YOUR TABLE"
                         : (V0.atBath ? "FROM THE FITTED CURVE, NOT MEASURED"
-                                     : ("REFERENCE AT "+(isFinite(V0.refT)? fmt(V0.refT,0)+" \u00B0C":"ANOTHER TEMPERATURE")+", NOT THE BATH")))));
+                                     : ("REFERENCE AT "+(hasNum(V0.refT)? fmt(V0.refT,0)+" \u00B0C":"ANOTHER TEMPERATURE")+", NOT THE BATH")))));
   g.appendChild(el("text",{x:dx+dw/2, y:dy+dh+22,"text-anchor":"middle","font-size":11,
       fill:"#4a545e","font-family":FONT_MONO}, S.rv.fluid ? S.rv.fluid : "fluid not named"));
 
@@ -2406,13 +2447,13 @@ function renderTempModel(){
   /* one point only: say so plainly, because the symptom is a number that will
      not move when the temperature slider does */
   outRow(host,"Known viscosity",
-    fmt(PHYS.PasToCp(f.mu),1)+" cP"+(isFinite(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":""), "ref");
+    fmt(PHYS.PasToCp(f.mu),1)+" cP"+(hasNum(f.refT)? " at "+fmt(f.refT,0)+" \u00B0C":""), "ref");
   outRow(host,"Temperature curve","not available","na");
   var w=el("div",{class:"flag warn"});
   w.appendChild(el("b",null,"VISCOSITY WILL NOT CHANGE WITH THE BATH TEMPERATURE"));
   w.appendChild(document.createTextNode(
     "Only one viscosity is on file for "+f.name+
-    (isFinite(f.refT)? ", at "+fmt(f.refT,0)+" \u00B0C":"")+
+    (hasNum(f.refT)? ", at "+fmt(f.refT,0)+" \u00B0C":"")+
     ". One point fixes a value, not a slope, so nothing here can say what this fluid does at "+
     fmt(T,0)+" \u00B0C. The displayed viscosity stays at its reference temperature and is "+
     "marked in amber for that reason. Give it a second point above, or enter a rotary sweep at "+
@@ -2434,7 +2475,49 @@ function rvTick(ts){
   if($("p-rv").classList.contains("on")) drawRotary();
 }
 
+/* Example readings for a reader with no bench. They come from the published
+   viscosity-temperature pairs of the selected fluid, are entered only when the
+   button is pressed, and are labelled wherever they appear. */
+function rvExampleFlag(){
+  var host = $("rv-example-flag"); if(!host) return;
+  host.innerHTML = "";
+  if(S.rv.example){
+    var n = el("div",{class:"flag warn",style:"margin-top:10px"});
+    n.appendChild(el("b",null,"EXAMPLE READINGS, NOT MEASUREMENTS"));
+    n.appendChild(document.createTextNode("These values were calculated from published data for "+
+      (S.rv.fluid||"the selected fluid")+". Use them to explore the charts. Replace them with your own readings for a lab report."));
+    host.appendChild(n);
+  }
+}
+function rvFillExample(){
+  var f = S.rv.fluidId ? fluidById(S.rv.fluidId) : null;
+  var msgHost = $("rv-example-flag");
+  function say(t){ msgHost.innerHTML=""; var n=el("div",{class:"flag info",style:"margin-top:10px"}); n.appendChild(document.createTextNode(t)); msgHost.appendChild(n); }
+  if(!f){ say("Select a fluid from the Fluid list at the top of this station first."); return; }
+  if(!(f.tempPts && f.tempPts.length>=2)){ say("No published temperature data is on file for "+f.name+". An ISO grade fixes one viscosity at 40 \u00B0C, and one point does not give a curve. Choose 15W-40 Motor Oil, Dexron II ATF or Water."); return; }
+  var have = S.rv.rows.some(function(r){ return String(r.mPas).trim()!==""; });
+  if(have && !S.rv.example && !window.confirm("Replace the readings in the table with example values?")) return;
+  var fit = PHYS.waltherFit(f.tempPts.map(function(p){return p[0];}), f.tempPts.map(function(p){return p[1];}));
+  if(!fit){ say("The example values could not be calculated for this fluid."); return; }
+  var rho = num(S.rv.rho)>0 ? num(S.rv.rho) : f.rho;
+  if(!(num(S.rv.rho)>0)){ S.rv.rho = String(f.rho); $("rv-rho").value = f.rho; }
+  S.rv.rows.forEach(function(r){
+    var T = num(r.T); if(!isFinite(T)) return;
+    var cP = PHYS.cstToCp(PHYS.waltherAt(fit, T), PHYS.kgm3_to_gcm3(rho));
+    r.mPas = isFinite(cP) ? String(+cP.toPrecision(3)) : "";
+  });
+  S.rv.example = true;
+  buildRotaryTable(); refreshRV(); markDirty();
+}
+function rvClearReadings(){
+  var have = S.rv.rows.some(function(r){ return String(r.mPas).trim()!==""; });
+  if(have && !S.rv.example && !window.confirm("Clear every reading in the table?")) return;
+  S.rv.rows.forEach(function(r){ r.mPas = ""; });
+  S.rv.example = false;
+  buildRotaryTable(); refreshRV(); markDirty();
+}
 function refreshRV(){
+  rvExampleFlag();
   updateRotaryTable();
   var host = $("rv-live"); host.innerHTML="";
   var T = num(S.rv.bathT), near = rvNearest(T);
@@ -2610,6 +2693,8 @@ $("rv-fs").addEventListener("input", function(){ S.rv.fs = this.value; refreshRV
   });
 })();
 $("rv-rho").addEventListener("input", function(){ S.rv.rho = this.value; refreshRV(); });
+$("rv-example").addEventListener("click", rvFillExample);
+$("rv-clear").addEventListener("click", rvClearReadings);
 [["rv-rd","rotorD"],["rv-rh","rotorH"],["rv-bd","beakerID"],["rv-fd","fillDepth"],
  ["rv-rpm","rpm"]].forEach(function(p){
   $(p[0]).addEventListener("input", function(){ S.rv[p[1]] = this.value; refreshRV(); });
@@ -2941,7 +3026,7 @@ function plotXY(svg, cfg){
     svg.appendChild(el("line",{x1:m.l,y1:Y(v),x2:W-m.r,y2:Y(v),stroke:"#e6e3dc","stroke-width":1}));
     svg.appendChild(el("text",{x:m.l-9,y:Y(v)+4,"text-anchor":"end","font-size":10.5,
       fill:"#4a545e","font-family":FONT_MONO},
-      logY ? (v>=1? String(v) : v.toExponential(0)) : fmt(v, Math.abs(v)<1?3:(Math.abs(v)<10?2:0))));
+      logY ? (v>=1? String(v) : String(+v.toPrecision(1))) : fmt(v, Math.abs(v)<1?3:(Math.abs(v)<10?2:0))));
   });
   var xt=cfg.xTicks || niceTicks(xlo,xhi,7);
   xt.forEach(function(v){
@@ -3333,9 +3418,8 @@ function drawLibrary(){
     var n=el("div",{class:"flag info"});
     n.appendChild(el("b",null,"SPREAD ACROSS THE LIBRARY"));
     n.appendChild(document.createTextNode(
-      metric.label+" runs from "+fmt(lo[metric.key],3)+" for "+lo.name+" to "+
-      fmt(hi[metric.key],3)+" for "+hi.name+", a factor of "+
-      (span>=1000? span.toExponential(2) : fmt(span,0))+". "+
+      metric.label+" runs from "+plain(lo[metric.key])+" for "+lo.name+" to "+
+      plain(hi[metric.key])+" for "+hi.name+", a factor of about "+plain(span)+". "+
       "Water sits near the bottom of the viscosity scale and is the useful reference point: "+
       "the bench oils are roughly a thousand times more viscous than it."));
     host.appendChild(n);
@@ -3369,8 +3453,8 @@ function drawLibraryTable(){
     }
     tr.appendChild(el("td",{class:"calc"}, fmt(r.cP,2)));
     tr.appendChild(el("td",{class:"calc"}, fmt(r.cSt,2)));
-    tr.appendChild(el("td",{class:isFinite(r.refT)?"calc":"na"},
-      isFinite(r.refT)? fmt(r.refT,0)+" \u00B0C" : "bench"));
+    tr.appendChild(el("td",{class:hasNum(r.refT)?"calc":"na"},
+      hasNum(r.refT)? fmt(r.refT,0)+" \u00B0C" : "not stated"));
     tr.appendChild(el("td",{class:isFinite(r.fall)?"calc":"na"},
       r.floats? "floats" : fmt(r.fall,3)));
     tr.appendChild(el("td",{class:isFinite(r.Re)?"calc":"na"}, fmt(r.Re,2)));
@@ -3420,7 +3504,7 @@ function renderResults(){
     [sB.name+"  \u03BD", isFinite(sB.cSt)? fmt(sB.cSt,2)+" cSt":"not measured", isFinite(sB.cSt)?"":"na"]
   ]));
   var rvLines = rows.length
-    ? [["Readings entered", String(rows.length)],
+    ? [["Readings entered", String(rows.length)+(S.rv.example?" (example values, not measurements)":"")],
        ["Lowest temperature", fmt(rows[0].T,1)+" \u00B0C"],
        ["\u03BC there", fmt(rows[0].Pas,5)+" Pa\u00B7s"],
        ["Highest temperature", fmt(rows[rows.length-1].T,1)+" \u00B0C"],

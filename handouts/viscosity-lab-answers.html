@@ -76,6 +76,7 @@ ol.q li b{font-style:normal}
 .pts{font-family:var(--sans);font-size:8.6pt;color:var(--ink3);letter-spacing:.06em}
 footer{margin-top:24px;padding-top:9px;border-top:.6pt solid var(--rule);font-size:9.5pt;color:var(--ink2)}
 code{font-family:var(--mono);font-size:9.5pt}
+@media (max-width:700px){ .cols{grid-template-columns:minmax(0,1fr) !important;display:grid} .cols > *{min-width:0} .grid input.txt{width:110px} table{display:block;overflow-x:auto;max-width:100%} math[display="block"],pre{display:block;overflow-x:auto;max-width:100%} }
 @media print{
   body{background:#fff} .page{box-shadow:none;max-width:none;padding:.5in .6in}
   .toolbar{display:none} h2{break-after:avoid} table,.ans,.work{break-inside:avoid}
