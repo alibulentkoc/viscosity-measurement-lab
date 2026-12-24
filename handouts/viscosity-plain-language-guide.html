@@ -19,6 +19,12 @@ width: 0.8em;
 margin: 0 0.8em 0.2em -1.6em;
 vertical-align: middle;
 }
+  /* links between the pages of this site; not printed */
+  .gobar{background:#1b2128;padding:7px 12px 1px;font:14px/1.3 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;text-align:left}
+  .gobar a{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border:1px solid #56616b;border-radius:4px;color:#f2f5f7;text-decoration:none}
+  .gobar a:hover,.gobar a:focus{background:#39434c}
+  .gobar a[aria-current]{background:#f2f5f7;color:#1b2128;border-color:#f2f5f7;font-weight:600}
+  @media print{.gobar{display:none}}
 </style>
   <style type="text/css">:root{--ink:#111418;--ink2:#3d444b;--ink3:#767d84;--rule:#b9bcc0;--note:#f4f2ec;
 --serif:"Latin Modern Roman","Computer Modern Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
@@ -42,7 +48,8 @@ a{color:#1a3f7a}
 @media print{body{background:#fff}#page{box-shadow:none;max-width:none;padding:0}}
 </style>
 </head>
-<body><div id="page">
+<body>
+<nav class="gobar" aria-label="Pages of this site"><a href="../index.html">Home</a><a href="../lab/viscosity-lab.html">Interactive lab</a><a href="viscosity-lab-handout.html">Lab handout</a><a href="viscosity-plain-language-guide.html" aria-current="page">Plain-language guide</a><a href="viscosity-engineering-reference.html">Engineering reference</a><a href="https://alibulentkoc.github.io/hydraulic-power-ag-machines/ch02-hydraulic-fluids/index.html">Textbook: Chapter 2</a></nav><div id="page">
 <h1 id="measuring-viscosity-a-plain-language-guide">Measuring Viscosity:
 A Plain-Language Guide</h1>
 <p>Falling Ball, Saybolt, and Rotary Viscometers Companion to the
