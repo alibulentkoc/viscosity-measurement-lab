@@ -32,9 +32,16 @@
      font-size:12.5px;color:var(--ink3)}
   code{font-family:var(--mono);font-size:12px}
   a.card .d code{font-size:11.5px}
+  /* links between the pages of this site; not printed */
+  .gobar{background:#1b2128;padding:7px 12px 1px;font:14px/1.3 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;text-align:left}
+  .gobar a{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border:1px solid #56616b;border-radius:4px;color:#f2f5f7;text-decoration:none}
+  .gobar a:hover,.gobar a:focus{background:#39434c}
+  .gobar a[aria-current]{background:#f2f5f7;color:#1b2128;border-color:#f2f5f7;font-weight:600}
+  @media print{.gobar{display:none}}
 </style>
 </head>
-<body><div class="page">
+<body>
+<nav class="gobar" aria-label="Pages of this site"><a href="index.html" aria-current="page">Home</a><a href="lab/viscosity-lab.html">Interactive lab</a><a href="handouts/viscosity-lab-handout.html">Lab handout</a><a href="handouts/viscosity-plain-language-guide.html">Plain-language guide</a><a href="handouts/viscosity-engineering-reference.html">Engineering reference</a><a href="https://alibulentkoc.github.io/hydraulic-power-ag-machines/ch02-hydraulic-fluids/index.html">Textbook: Chapter 2</a></nav><div class="page">
   <h1>Viscosity Measurement Laboratory</h1>
   <div class="sub">Falling ball, Saybolt and rotary viscometers</div>
   <hr>
